@@ -1,25 +1,19 @@
-/* Lamp intro: pull the string, the light comes on, then enter the portfolio. */
+/* Lamp: pull the string to light it, scroll down for the portfolio.
+   Scrolling back to the top switches it off again. */
 (() => {
   "use strict";
 
   const root = document.documentElement;
-  const screen = document.getElementById("intro");
+  const screen = document.getElementById("lamp");
   if (!screen) return;
-  if (!root.classList.contains("intro")) {
-    screen.remove();
-    return;
-  }
 
   const pull = document.getElementById("lampPull");
-  const start = document.getElementById("lampStart");
   const status = document.getElementById("lampStatus");
+  const greeting = screen.querySelector(".lamp-text");
+  const page = document.querySelectorAll("body > .skip-link, body > header, body > main, body > footer");
 
   const MAX_PULL = 80; // how far the string stretches, in px
   const TRIGGER = 40; // pull distance that switches the light on
-
-  // Keep keyboard and screen reader users inside the intro until they enter
-  const page = Array.from(document.body.children).filter((el) => el !== screen && el.tagName !== "SCRIPT");
-  page.forEach((el) => (el.inert = true));
 
   const setPull = (px) => screen.style.setProperty("--pull", px + "px");
 
@@ -28,7 +22,8 @@
     if (lit) return;
     lit = true;
     screen.classList.add("is-lit");
-    status.textContent = "The light is on.";
+    status.textContent = "The light is on. " + greeting.textContent;
+    update();
     if (navigator.vibrate) navigator.vibrate(15);
   };
 
@@ -57,7 +52,6 @@
     startY = null;
     screen.classList.remove("is-dragging");
     setPull(0);
-    if (lit) start.focus({ preventScroll: true });
   };
   pull.addEventListener("pointerup", release);
   pull.addEventListener("pointercancel", release);
@@ -72,22 +66,33 @@
     setTimeout(() => {
       lightUp();
       setPull(0);
-      start.focus({ preventScroll: true });
     }, 220);
   });
 
-  /* ---------- Enter the portfolio ---------- */
-  start.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-    root.classList.add("intro-leaving");
-    page.forEach((el) => (el.inert = false));
-    setTimeout(() => {
-      root.classList.remove("intro", "intro-leaving");
-      screen.remove();
-      const main = document.getElementById("main");
-      main.setAttribute("tabindex", "-1");
-      main.style.outline = "none";
-      main.focus({ preventScroll: true });
-    }, 600);
-  });
+  /* ---------- Scrolling ---------- */
+  let away = false; // true once the visitor has scrolled down from the lamp
+
+  const switchOff = () => {
+    lit = false;
+    screen.classList.remove("is-lit");
+    status.textContent = "";
+  };
+
+  function update() {
+    const y = window.scrollY;
+    const atTop = y <= 2;
+    if (y > window.innerHeight * 0.25) away = true;
+    if (atTop && away) {
+      away = false;
+      switchOff();
+    }
+    const locked = atTop && !lit;
+    root.classList.toggle("lamp-locked", locked);
+    root.classList.toggle("on-lamp", y < screen.offsetHeight * 0.5);
+    page.forEach((el) => (el.inert = locked));
+  }
+
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
 })();

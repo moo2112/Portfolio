@@ -1,39 +1,41 @@
 /* ==========================================================================
-   Lamp intro. Shown only while <html> has the "intro" class (set in index.html).
-   Uses the tokens and button styles from styles.css.
+   Lamp: the first screen of the page. Uses the tokens from styles.css.
    ========================================================================== */
 
-.intro-screen {
+.lamp-screen {
   display: none;
 }
-
-.intro,
-.intro body {
-  overflow: hidden;
-}
-
-/* Hold the hero entrance animations until the visitor comes in */
-.intro:not(.intro-leaving) .reveal.in {
-  animation-play-state: paused;
-}
-
-.intro .intro-screen {
+.js:not(.no-lamp) .lamp-screen {
   --cord: clamp(32px, 14vh, 160px);
   --string: clamp(48px, 11vh, 112px);
   --pull: 0px;
-  position: fixed;
-  inset: 0;
-  z-index: 200;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: var(--sp-300);
   overflow: hidden;
   background: var(--bg-0);
-  transition: opacity 600ms var(--ease);
 }
-.intro-leaving .intro-screen {
+
+/* No scrolling past the lamp until it is on */
+.lamp-locked,
+.lamp-locked body {
+  overflow: hidden;
+}
+.lamp-locked .lamp-screen {
+  touch-action: none;
+}
+
+/* Keep the navigation out of the way on the lamp screen */
+header {
+  transition: opacity 400ms var(--ease), visibility 400ms;
+}
+.on-lamp header {
   opacity: 0;
-  pointer-events: none;
+  visibility: hidden;
 }
 
 .lamp {
@@ -70,11 +72,11 @@
   fill: var(--bg-4);
   transition: fill 200ms var(--ease), filter 400ms var(--ease);
 }
-.intro-screen.is-lit .lamp-body {
+.lamp-screen.is-lit .lamp-body {
   fill: var(--accent);
   stroke: var(--accent-hover);
 }
-.intro-screen.is-lit .lamp-bulb {
+.lamp-screen.is-lit .lamp-bulb {
   fill: #fff4d6;
   filter: drop-shadow(0 0 12px #ffd9a0) drop-shadow(0 0 40px var(--accent));
 }
@@ -94,7 +96,7 @@
   pointer-events: none;
   transition: opacity 500ms var(--ease);
 }
-.intro-screen.is-lit .lamp-light {
+.lamp-screen.is-lit .lamp-light {
   opacity: 1;
 }
 
@@ -139,11 +141,11 @@
   outline: 2px solid var(--text);
   outline-offset: 8px;
 }
-.intro-screen.is-dragging .lamp-string {
+.lamp-screen.is-dragging .lamp-string {
   transition: none;
 }
 /* The string gives a little tug on its own until the light is on */
-.intro-screen:not(.is-lit):not(.is-dragging) .lamp-pull {
+.lamp-screen:not(.is-lit):not(.is-dragging) .lamp-pull {
   animation: lamp-tug 3s ease-in-out 2s infinite;
 }
 @keyframes lamp-tug {
@@ -183,45 +185,64 @@
 @keyframes lamp-arrow {
   50% { transform: translateY(6px); }
 }
-.lamp-start {
-  align-self: start;
-  padding: var(--sp-100) var(--sp-300);
+.lamp-greeting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-400);
+  max-width: 640px;
   visibility: hidden;
   opacity: 0;
   transform: translateY(12px);
 }
-.intro-screen.is-lit .lamp-hint {
-  display: none;
+.lamp-scroll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-75);
+  color: var(--text-3);
 }
-.intro-screen.is-lit .lamp-start {
+.lamp-scroll svg {
+  animation: lamp-arrow 1.4s ease-in-out infinite;
+}
+.lamp-screen.is-lit .lamp-hint {
+  visibility: hidden;
+}
+.lamp-screen.is-lit .lamp-greeting {
   visibility: visible;
   opacity: 1;
   transform: none;
-  transition: opacity 500ms var(--ease) 300ms, transform 500ms var(--ease) 300ms, background-color 300ms var(--ease);
+  transition: opacity 700ms var(--ease) 200ms, transform 700ms var(--ease) 200ms;
 }
 
 /* Short screens, such as a phone in landscape */
 @media (max-height: 480px) {
-  .intro .intro-screen {
+  .js:not(.no-lamp) .lamp-screen {
     --cord: 8px;
-    --string: 40px;
+    --string: 32px;
   }
   .lamp-actions {
     margin-top: var(--sp-75);
   }
+  .lamp-greeting {
+    gap: var(--sp-100);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro .lamp-pull,
+  .lamp-screen .lamp-pull,
+  .lamp-scroll svg,
   .lamp-hint,
   .lamp-hint svg {
     animation: none !important;
   }
-  .lamp-string,
-  .lamp-start {
+  .lamp-string {
+    transition: none;
+  }
+  .lamp-greeting {
     transition-property: opacity;
   }
-  .lamp-start {
+  .lamp-greeting {
     transform: none;
   }
 }
