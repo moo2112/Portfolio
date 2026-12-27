@@ -1,0 +1,227 @@
+/* ==========================================================================
+   Lamp intro. Shown only while <html> has the "intro" class (set in index.html).
+   Uses the tokens and button styles from styles.css.
+   ========================================================================== */
+
+.intro-screen {
+  display: none;
+}
+
+.intro,
+.intro body {
+  overflow: hidden;
+}
+
+/* Hold the hero entrance animations until the visitor comes in */
+.intro:not(.intro-leaving) .reveal.in {
+  animation-play-state: paused;
+}
+
+.intro .intro-screen {
+  --cord: clamp(32px, 14vh, 160px);
+  --string: clamp(48px, 11vh, 112px);
+  --pull: 0px;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  background: var(--bg-0);
+  transition: opacity 600ms var(--ease);
+}
+.intro-leaving .intro-screen {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lamp {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 240px;
+}
+
+.lamp-cord {
+  width: 2px;
+  height: var(--cord);
+  background: var(--bg-4);
+}
+
+.lamp-shade {
+  position: relative;
+  z-index: 2;
+  width: 240px;
+  height: 116px;
+  overflow: visible;
+}
+.lamp-cap {
+  fill: var(--bg-4);
+}
+.lamp-body {
+  fill: var(--bg-3);
+  stroke: var(--bg-4);
+  stroke-width: 2;
+  transition: fill 400ms var(--ease), stroke 400ms var(--ease);
+}
+.lamp-bulb {
+  fill: var(--bg-4);
+  transition: fill 200ms var(--ease), filter 400ms var(--ease);
+}
+.intro-screen.is-lit .lamp-body {
+  fill: var(--accent);
+  stroke: var(--accent-hover);
+}
+.intro-screen.is-lit .lamp-bulb {
+  fill: #fff4d6;
+  filter: drop-shadow(0 0 12px #ffd9a0) drop-shadow(0 0 40px var(--accent));
+}
+
+/* Cone of light and soft glow */
+.lamp-light {
+  position: absolute;
+  top: calc(var(--cord) + 108px);
+  left: 50%;
+  width: min(640px, 100vw);
+  height: 100vh;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, rgba(255, 196, 128, 0.34), rgba(255, 138, 61, 0) 70%);
+  clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%);
+  filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms var(--ease);
+}
+.intro-screen.is-lit .lamp-light {
+  opacity: 1;
+}
+
+/* Pull string */
+.lamp-pull {
+  position: relative;
+  z-index: 3;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 64px;
+  margin-top: -14px;
+  margin-left: 140px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.lamp-pull:active {
+  cursor: grabbing;
+}
+.lamp-pull:focus-visible {
+  outline: none;
+}
+.lamp-string {
+  width: 2px;
+  height: calc(var(--string) + var(--pull));
+  background: var(--text-3);
+  transition: height 500ms cubic-bezier(0.34, 1.8, 0.5, 1);
+}
+.lamp-knob {
+  width: 22px;
+  height: 22px;
+  margin-bottom: var(--sp-100);
+  border-radius: var(--r-full);
+  background: var(--accent);
+  box-shadow: 0 0 0 6px rgba(255, 138, 61, 0.18);
+}
+.lamp-pull:focus-visible .lamp-knob {
+  outline: 2px solid var(--text);
+  outline-offset: 8px;
+}
+.intro-screen.is-dragging .lamp-string {
+  transition: none;
+}
+/* The string gives a little tug on its own until the light is on */
+.intro-screen:not(.is-lit):not(.is-dragging) .lamp-pull {
+  animation: lamp-tug 3s ease-in-out 2s infinite;
+}
+@keyframes lamp-tug {
+  0%, 70%, 100% { transform: translateY(0); }
+  78% { transform: translateY(10px); }
+  86% { transform: translateY(0); }
+  92% { transform: translateY(5px); }
+}
+
+/* Hint and button share one slot, so nothing jumps */
+.lamp-actions {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  margin-top: var(--sp-300);
+  padding: 0 var(--sp-200);
+  text-align: center;
+}
+.lamp-actions > * {
+  grid-area: 1 / 1;
+}
+.lamp-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-75);
+  color: var(--text-2);
+  animation: lamp-hint-in 600ms var(--ease) 800ms backwards;
+}
+.lamp-hint svg {
+  animation: lamp-arrow 1.4s ease-in-out infinite;
+}
+@keyframes lamp-hint-in {
+  from { opacity: 0; }
+}
+@keyframes lamp-arrow {
+  50% { transform: translateY(6px); }
+}
+.lamp-start {
+  align-self: start;
+  padding: var(--sp-100) var(--sp-300);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+}
+.intro-screen.is-lit .lamp-hint {
+  display: none;
+}
+.intro-screen.is-lit .lamp-start {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity 500ms var(--ease) 300ms, transform 500ms var(--ease) 300ms, background-color 300ms var(--ease);
+}
+
+/* Short screens, such as a phone in landscape */
+@media (max-height: 480px) {
+  .intro .intro-screen {
+    --cord: 8px;
+    --string: 40px;
+  }
+  .lamp-actions {
+    margin-top: var(--sp-75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro .lamp-pull,
+  .lamp-hint,
+  .lamp-hint svg {
+    animation: none !important;
+  }
+  .lamp-string,
+  .lamp-start {
+    transition-property: opacity;
+  }
+  .lamp-start {
+    transform: none;
+  }
+}

@@ -9,6 +9,16 @@
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="stylesheet" href="assets/styles.css" />
     <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="assets/lamp.css" />
+    <script>
+      // Show the lamp intro on a fresh visit. Skip it for section links (#work)
+      // and when coming back from another page of this site.
+      (function () {
+        var nav = performance.getEntriesByType("navigation")[0];
+        var internal = document.referrer.indexOf(location.origin + "/") === 0 && !(nav && nav.type === "reload");
+        if (!location.hash && !internal) document.documentElement.classList.add("intro");
+      })();
+    </script>
     <title>Mohamed Ayman | Backend developer in Cairo</title>
     <meta name="description" content="Mohamed Ayman is a backend and LIMS software engineer in Cairo. Node.js, Express, PostgreSQL and MongoDB systems for healthcare labs and production teams." />
     <meta name="robots" content="index, follow" />
@@ -117,6 +127,31 @@
     </script>
   </head>
   <body>
+    <!-- LAMP INTRO -->
+    <div class="intro-screen" id="intro" role="dialog" aria-modal="true" aria-label="Welcome. Turn on the lamp to enter the portfolio.">
+      <div class="lamp-light" aria-hidden="true"></div>
+      <div class="lamp">
+        <span class="lamp-cord" aria-hidden="true"></span>
+        <svg class="lamp-shade" viewBox="0 0 240 116" aria-hidden="true" focusable="false">
+          <rect class="lamp-cap" x="102" y="0" width="36" height="20" rx="6" />
+          <circle class="lamp-bulb" cx="120" cy="100" r="16" />
+          <path class="lamp-body" d="M94 16h52c44 6 80 40 90 84 1 5-2 8-7 8H11c-5 0-8-3-7-8C14 56 50 22 94 16z" />
+        </svg>
+        <button class="lamp-pull" id="lampPull" type="button" aria-label="Pull the string to turn on the lamp">
+          <span class="lamp-string"></span>
+          <span class="lamp-knob"></span>
+        </button>
+      </div>
+      <div class="lamp-actions">
+        <p class="lamp-hint body-2">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16M6 14l6 6 6-6" /></svg>
+          Pull the string down to turn on the light
+        </p>
+        <button class="btn btn-primary button-md lamp-start" id="lampStart" type="button">Let&rsquo;s get started</button>
+      </div>
+      <p class="caption-2" id="lampStatus" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+    </div>
+
     <a class="skip-link button-sm" href="#main">Skip to content</a>
 
     <!-- NAVIGATION -->
@@ -536,5 +571,6 @@
     </footer>
 
     <script src="assets/main.js" defer></script>
+    <script src="assets/lamp.js" defer onerror="document.documentElement.classList.remove('intro')"></script>
   </body>
 </html>
